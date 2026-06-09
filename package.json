@@ -1,0 +1,23 @@
+{
+  "name": "socketio-chat",
+  "version": "1.0.0",
+  "description": "A premium real-time glassmorphic chat room application using Socket.IO",
+  "main": "server.js",
+  "scripts": {
+    "start": "node server.js",
+    "dev": "node --watch server.js"
+  },
+  "dependencies": {
+    "express": "^4.19.2",
+    "socket.io": "^4.7.5"
+  },
+  "keywords": [
+    "socket.io",
+    "express",
+    "realtime",
+    "chat",
+    "glassmorphism"
+  ],
+  "author": "Antigravity",
+  "license": "ISC"
+}

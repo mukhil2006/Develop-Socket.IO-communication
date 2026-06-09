@@ -1,0 +1,173 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="description" content="GlowChat - A premium real-time collaborative workspace and chat application powered by Socket.IO. Experience seamless messaging with high-fidelity glassmorphism.">
+  <title>GlowChat | Premium Real-Time Messaging</title>
+  
+  <!-- Font and Icons -->
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Outfit:wght@300;400;500;600;700&family=Plus+Jakarta+Sans:wght@300;400;500;600;700&display=swap" rel="stylesheet">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.4.0/css/all.min.css">
+  
+  <link rel="stylesheet" href="style.css">
+</head>
+<body>
+
+  <!-- Background Decorative Blobs -->
+  <div class="blob blob-1"></div>
+  <div class="blob blob-2"></div>
+  <div class="blob blob-3"></div>
+
+  <!-- Onboarding Modal (Username and Room Selection) -->
+  <div id="onboarding-overlay" class="overlay">
+    <div class="onboarding-card">
+      <div class="logo-area">
+        <div class="logo-icon">
+          <i class="fa-solid fa-comments-dollar"></i>
+        </div>
+        <h1>GlowChat</h1>
+        <p>Real-time collaborative experience</p>
+      </div>
+
+      <form id="onboarding-form">
+        <div class="form-group">
+          <label for="username-input">Choose a Username</label>
+          <div class="input-wrapper">
+            <i class="fa-regular fa-user"></i>
+            <input type="text" id="username-input" placeholder="e.g. digital_nomad" required autocomplete="off" maxlength="15">
+          </div>
+        </div>
+
+        <div class="form-group">
+          <label for="room-select">Choose a Channel</label>
+          <div class="input-wrapper">
+            <i class="fa-solid fa-hashtag"></i>
+            <select id="room-select" required>
+              <option value="general">general (Community Hub)</option>
+              <option value="design-chat">design-chat (UI/UX Talk)</option>
+              <option value="coding-corner">coding-corner (Dev Support)</option>
+              <option value="random">random (Off-topic & fun)</option>
+            </select>
+          </div>
+        </div>
+
+        <button type="submit" class="btn btn-primary btn-block">
+          Join Workspace <i class="fa-solid fa-arrow-right"></i>
+        </button>
+      </form>
+    </div>
+  </div>
+
+  <!-- Main Application Dashboard -->
+  <div id="app-container" class="app-container hidden">
+    <!-- Sidebar -->
+    <aside class="sidebar">
+      <div class="sidebar-header">
+        <div class="logo">
+          <i class="fa-solid fa-comments-dollar"></i>
+          <span>GlowChat</span>
+        </div>
+        <div class="connection-badge online" id="connection-status">
+          <span class="badge-dot"></span>
+          <span class="badge-text">Connected</span>
+        </div>
+      </div>
+
+      <!-- Channels List -->
+      <div class="sidebar-section">
+        <h3 class="section-title">Channels</h3>
+        <div class="channel-list" id="channel-list">
+          <button class="channel-btn active" data-room="general">
+            <i class="fa-solid fa-hashtag"></i> <span>general</span>
+          </button>
+          <button class="channel-btn" data-room="design-chat">
+            <i class="fa-solid fa-hashtag"></i> <span>design-chat</span>
+          </button>
+          <button class="channel-btn" data-room="coding-corner">
+            <i class="fa-solid fa-hashtag"></i> <span>coding-corner</span>
+          </button>
+          <button class="channel-btn" data-room="random">
+            <i class="fa-solid fa-hashtag"></i> <span>random</span>
+          </button>
+        </div>
+      </div>
+
+      <!-- Users Online List -->
+      <div class="sidebar-section users-section">
+        <h3 class="section-title">Online - <span id="online-count">0</span></h3>
+        <div class="user-list" id="user-list">
+          <!-- Dynamically populated -->
+        </div>
+      </div>
+
+      <!-- Current User Profile Footer -->
+      <div class="user-profile-footer">
+        <div class="user-avatar-container">
+          <div class="avatar" id="my-avatar">U</div>
+          <div class="avatar-status-dot online"></div>
+        </div>
+        <div class="user-info">
+          <h4 id="my-username">Guest User</h4>
+          <p id="my-status-text">Active Now</p>
+        </div>
+        <button id="logout-btn" title="Leave workspace" class="icon-btn">
+          <i class="fa-solid fa-right-from-bracket"></i>
+        </button>
+      </div>
+    </aside>
+
+    <!-- Chat Area -->
+    <main class="chat-area">
+      <!-- Chat Header -->
+      <header class="chat-header">
+        <div class="chat-header-info">
+          <h2><i class="fa-solid fa-hashtag"></i> <span id="current-room-name">general</span></h2>
+          <p id="room-description">Default community chat room. Talk about anything!</p>
+        </div>
+        <div class="chat-header-actions">
+          <button id="toggle-theme-btn" class="icon-btn" title="Toggle theme">
+            <i class="fa-regular fa-sun"></i>
+          </button>
+        </div>
+      </header>
+
+      <!-- Message History Container -->
+      <div class="messages-container" id="messages-container">
+        <div class="messages-list" id="messages-list">
+          <!-- Messages will be loaded here -->
+        </div>
+        
+        <!-- Typing Indicator Overlay -->
+        <div id="typing-indicator" class="typing-indicator hidden">
+          <div class="typing-dots">
+            <span></span>
+            <span></span>
+            <span></span>
+          </div>
+          <span id="typing-text">Someone is typing...</span>
+        </div>
+      </div>
+
+      <!-- Chat Footer / Input Form -->
+      <footer class="chat-footer">
+        <form id="chat-form">
+          <button type="button" class="action-btn" id="emoji-trigger" title="Add emoji">
+            <i class="fa-regular fa-face-smile"></i>
+          </button>
+          <input type="text" id="message-input" placeholder="Type a message to #general..." autocomplete="off" required>
+          <button type="submit" class="send-btn" id="send-button">
+            <i class="fa-solid fa-paper-plane"></i>
+          </button>
+        </form>
+      </footer>
+    </main>
+  </div>
+
+  <!-- Socket.IO library served automatically by Socket.IO server -->
+  <script src="/socket.io/socket.io.js"></script>
+  <script src="client.js"></script>
+</body>
+</html>
